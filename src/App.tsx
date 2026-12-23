@@ -9,6 +9,7 @@ import { BulkScreen } from './screens/Bulk'
 import { ClientScreen } from './screens/Client'
 import { AddScreen, EditClientScreen } from './screens/ClientForm'
 import { ClientsScreen } from './screens/Clients'
+import { NumbersScreen } from './screens/Numbers'
 import { TodayScreen } from './screens/Today'
 import { Empty } from './ui/bits'
 
@@ -66,6 +67,8 @@ function Screen({ path }: { path: string }) {
     }
     case 'add':
       return parts[1] === 'bulk' ? <BulkScreen /> : <AddScreen />
+    case 'numbers':
+      return <NumbersScreen />
     case undefined:
       return <TodayScreen />
   }
