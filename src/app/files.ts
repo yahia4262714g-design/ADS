@@ -39,7 +39,7 @@ export function useBackup() {
       notify(out === 'shared' ? 'طلعت النسخة الاحتياطية' : 'نزلت النسخة الاحتياطية بملفات الجهاز')
     } catch (e) {
       console.error(e)
-      notify('ما زبطت النسخة. جرّب مرة ثانية.')
+      notify('ما زبطت النسخة. جرّب مرة ثانية.', undefined, 'error')
     } finally {
       setBusy(false)
     }

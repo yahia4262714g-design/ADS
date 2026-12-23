@@ -1,9 +1,10 @@
-import { Component, useLayoutEffect, type ReactNode } from 'react'
+import { Component, useEffect, useLayoutEffect, type ReactNode } from 'react'
 import { BackupReminder } from './app/BackupReminder'
 import { InstallNote, InstallScreen, useInstallGate } from './app/Install'
 import { usePersistentStorage } from './app/platform'
 import { navigate, savedScroll, usePath } from './app/router'
 import { SheetHost } from './app/sheets'
+import { startSounds } from './app/sound'
 import { TabBar, ToastHost } from './app/Shell'
 import { AppProvider, takeQueuedSheet, useApp } from './app/state'
 import { UpdateBanner, useAppUpdate } from './app/update'
@@ -40,6 +41,7 @@ function Main() {
   const persisted = usePersistentStorage(hasData)
   const update = useAppUpdate()
   useKeyboardInset()
+  useEffect(startSounds, [])
 
   useLayoutEffect(() => {
     openSheet(takeQueuedSheet())

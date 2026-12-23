@@ -11,6 +11,7 @@ import { chatUrl } from '../lib/username'
 import { InstagramIcon } from '../ui/InstagramIcon'
 import { Sheet } from '../ui/Sheet'
 import { Choices, DateField, FollowUpPicker, TextArea, TextField } from '../ui/fields'
+import { play } from './sound'
 import { useApp, type SheetState } from './state'
 
 export function SheetHost() {
@@ -199,7 +200,11 @@ function MessageSheet({ v, initial }: { v: ClientView; initial: TemplateKey }) {
             type="button"
             className="btn-primary w-full"
             disabled={!text.trim()}
-            onClick={async () => setState((await copyText(text)) ? 'copied' : 'failed')}
+            onClick={async () => {
+              const ok = await copyText(text)
+              setState(ok ? 'copied' : 'failed')
+              void play(ok ? 'success' : 'error')
+            }}
           >
             <Copy size={20} /> انسخ الرسالة
           </button>

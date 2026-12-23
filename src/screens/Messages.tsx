@@ -13,7 +13,7 @@ export function MessagesScreen() {
   const set = (k: TemplateKey, v: string) => {
     const next = { ...t, [k]: v }
     setT(next)
-    store.saveSettings({ templates: next }).catch(() => notify('ما انحفظ النص، جرّب مرة ثانية'))
+    store.saveSettings({ templates: next }).catch(() => notify('ما انحفظ النص، جرّب مرة ثانية', undefined, 'error'))
   }
 
   return (

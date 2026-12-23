@@ -23,7 +23,7 @@ export function AppInfo({ persisted }: { persisted: boolean | null }) {
           setBusy(true)
           const r = await checkForUpdate()
           setBusy(false)
-          notify(r === 'found' ? 'في نسخة جديدة، بتظهر فوق بعد لحظات' : r === 'offline' ? 'ما في نت، جرّب بعدين' : 'عندك آخر نسخة')
+          notify(r === 'found' ? 'في نسخة جديدة، بتظهر فوق بعد لحظات' : r === 'offline' ? 'ما في نت، جرّب بعدين' : 'عندك آخر نسخة', undefined, r === 'offline' ? 'error' : null)
         }}
       >
         افحص إذا في تحديث

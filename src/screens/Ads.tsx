@@ -7,6 +7,7 @@ import { newId } from '../lib/ids'
 import { formatMoney, formatNumber, parseAmount, round2 } from '../lib/numbers'
 import { adPaid, adRemaining, suggestedPrice, upcomingDue } from '../lib/pricing'
 import { suggestAfterAd, type ClientView } from '../lib/rules'
+import { soundForAd } from '../lib/sounds'
 import { AD_KIND_LABEL, AD_STATUS_LABEL, type Ad, type AdKind, type AdStatus, type DateStr } from '../lib/types'
 import { ConfirmSheet } from '../ui/Sheet'
 import { BottomBar, SubHeader } from '../ui/bits'
@@ -146,7 +147,7 @@ export function AdScreen({ v, ad }: { v: ClientView; ad?: Ad }) {
     const undo = await change({ putAds: [row] }, null)
     if (!undo) return setBusy(false)
     const lead = ad ? 'انحفظ الإعلان' : 'انضاف الإعلان'
-    notify(lead, [undo])
+    notify(lead, [undo], soundForAd(ad, row))
     const to = suggestAfterAd(v.client.status, row)
     if (to) queueSheet({ kind: 'suggest', clientId: v.client.id, to, lead })
     goBack(back)
@@ -165,7 +166,7 @@ export function AdScreen({ v, ad }: { v: ClientView; ad?: Ad }) {
           label="النوع"
           options={(['free', 'paid'] as const).map((k) => ({ value: k, label: AD_KIND_LABEL[k] }))}
           value={kind}
-          onChange={(k) => (k === 'free' && payments.length ? notify('احذف الدفعات أول، بعدين حوّله لمجاني') : setKind(k))}
+          onChange={(k) => (k === 'free' && payments.length ? notify('احذف الدفعات أول، بعدين حوّله لمجاني', undefined, 'error') : setKind(k))}
         />
         <div>
           <TextField label="المدة بالثواني" inputMode="numeric" value={duration} onChange={setDuration} error={tried ? errors.duration : null} />

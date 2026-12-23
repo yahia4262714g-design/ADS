@@ -3,7 +3,9 @@ import { DexieStore } from '../data/dexieStore'
 import { DuplicateUsernameError, type ChangeSet, type DataStore, type Snapshot } from '../data/store'
 import { todayStr } from '../lib/dates'
 import { buildViews, type ClientView } from '../lib/rules'
+import { soundForChange, type Sound } from '../lib/sounds'
 import type { DateStr, TemplateKey, Status } from '../lib/types'
+import { play } from './sound'
 
 export type SheetState =
   | { kind: 'contact'; clientId: string; withDate?: boolean; contactId?: string }
@@ -28,7 +30,8 @@ interface App {
   sheet: SheetState | null
   openSheet: (s: SheetState | null) => void
   toast: Toast | null
-  notify: (message: string, undo?: ChangeSet[]) => void
+  /** رسالة مع صوتها. null = بدون صوت. */
+  notify: (message: string, undo?: ChangeSet[], sound?: Sound | null) => void
   dismissToast: () => void
   /** بينفّذ التغيير وبيعرض رسالة مع زر تراجع. بيرجّع null إذا فشل. */
   change: (c: ChangeSet, message: string | null) => Promise<ChangeSet | null>
@@ -84,7 +87,8 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
 
   useEffect(() => store.subscribe(setData, setError), [])
 
-  const notify = useCallback((message: string, undo?: ChangeSet[]) => {
+  const notify = useCallback((message: string, undo?: ChangeSet[], sound: Sound | null = 'success') => {
+    if (sound) void play(sound)
     setToast({ id: ++toastId.current, message, undo })
   }, [])
   const dismissToast = useCallback(() => setToast(null), [])
@@ -93,7 +97,7 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
     async (c: ChangeSet, message: string | null) => {
       try {
         const undo = await store.apply(c)
-        if (message) notify(message, [undo])
+        if (message) notify(message, [undo], soundForChange(c))
         return undo
       } catch (e) {
         console.error(e)
@@ -101,6 +105,8 @@ export function AppProvider({ children, fallback }: { children: ReactNode; fallb
           e instanceof DuplicateUsernameError
             ? 'هذا الحساب موجود عندك من قبل، ما انحفظ.'
             : 'ما انحفظ. تأكد إنه في مساحة فاضية على الجهاز وجرّب مرة ثانية.',
+          undefined,
+          'error',
         )
         return null
       }

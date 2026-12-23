@@ -2,6 +2,7 @@ import { ChevronLeft, Download, FileSpreadsheet, RotateCcw, Upload } from 'lucid
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { deliverFile, useBackup } from '../app/files'
 import { href } from '../app/router'
+import { setSoundOn, useSoundOn } from '../app/sound'
 import { useApp } from '../app/state'
 import type { RestorePoint } from '../data/store'
 import { adsCsv, BackupError, clientsCsv, mergeDatasets, parseBackup, type BackupFile } from '../lib/backup'
@@ -32,7 +33,7 @@ export function SettingsScreen({ appSection }: { appSection?: ReactNode }) {
       if (out === 'downloaded') notify('نزل الملف بملفات الجهاز')
     } catch (e) {
       console.error(e)
-      notify('ما زبط التصدير. جرّب مرة ثانية.')
+      notify('ما زبط التصدير. جرّب مرة ثانية.', undefined, 'error')
     }
   }
 
@@ -40,7 +41,7 @@ export function SettingsScreen({ appSection }: { appSection?: ReactNode }) {
     try {
       setIncoming(parseBackup(await file.text()))
     } catch (e) {
-      notify(e instanceof BackupError ? e.message : 'ما قدرت أقرأ الملف.')
+      notify(e instanceof BackupError ? e.message : 'ما قدرت أقرأ الملف.', undefined, 'error')
     }
   }
 
@@ -74,6 +75,8 @@ export function SettingsScreen({ appSection }: { appSection?: ReactNode }) {
             نصوص الرسائل الجاهزة <ChevronLeft size={20} className="text-faint" />
           </a>
         </section>
+
+        <SoundSetting />
 
         <section aria-labelledby="backup">
           <h2 id="backup" className="text-xl font-bold">النسخة الاحتياطية</h2>
@@ -137,12 +140,36 @@ export function SettingsScreen({ appSection }: { appSection?: ReactNode }) {
               notify('رجعت البيانات')
             } catch (e) {
               console.error(e)
-              notify('ما زبط الرجوع. بياناتك الحالية زي ما هي.')
+              notify('ما زبط الرجوع. بياناتك الحالية زي ما هي.', undefined, 'error')
             }
           }}
         />
       )}
     </>
+  )
+}
+
+function SoundSetting() {
+  const on = useSoundOn()
+  return (
+    <section aria-labelledby="sound">
+      <h2 id="sound" className="mb-4 text-xl font-bold">الأصوات</h2>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        className="card flex min-h-14 w-full items-center justify-between gap-4 px-4 py-3 text-start"
+        onClick={() => void setSoundOn(!on)}
+      >
+        <span>
+          أصوات الكبسات
+          <span className="block text-sm text-faint">ما بتطلع إذا الآيفون على الصامت.</span>
+        </span>
+        <span className={`flex h-8 w-13 shrink-0 items-center rounded-full p-1 transition-colors ${on ? 'justify-end bg-accent' : 'bg-line'}`}>
+          <span className={`size-6 rounded-full ${on ? 'bg-accent-ink' : 'bg-soft'}`} />
+        </span>
+      </button>
+    </section>
   )
 }
 
@@ -189,7 +216,7 @@ function NumberSetting({
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       onBlur={() => {
         if (!ok) setText(String(value))
-        else if (n !== value) onSave(n).then(() => notify('انحفظ'), () => notify('ما انحفظ، جرّب مرة ثانية'))
+        else if (n !== value) onSave(n).then(() => notify('انحفظ'), () => notify('ما انحفظ، جرّب مرة ثانية', undefined, 'error'))
       }}
     />
   )
@@ -221,7 +248,7 @@ function ImportSheet({ file, onClose }: { file: BackupFile; onClose: () => void 
       close()
     } catch (e) {
       console.error(e)
-      notify('ما زبط الاستيراد. بياناتك الحالية زي ما هي.')
+      notify('ما زبط الاستيراد. بياناتك الحالية زي ما هي.', undefined, 'error')
       close()
     }
   }

@@ -81,7 +81,7 @@ export function ToastHost({ raised }: { raised: boolean }) {
                   notify('رجّعناها زي ما كانت')
                 } catch (e) {
                   console.error(e)
-                  notify('ما زبط التراجع')
+                  notify('ما زبط التراجع', undefined, 'error')
                 }
               }}
             >
