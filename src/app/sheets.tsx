@@ -111,7 +111,7 @@ function SnoozeSheet({ v }: { v: ClientView }) {
       {(close) => (
         <FollowUpPicker
           label="لمتى؟"
-          value={c.nextFollowUp && c.nextFollowUp > today ? c.nextFollowUp : ''}
+          value={c.nextFollowUp && c.nextFollowUp > today ? c.nextFollowUp : undefined}
           today={today}
           days={[1, 3, 7, 14]}
           allowNone={c.nextFollowUp !== null}

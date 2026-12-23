@@ -34,6 +34,17 @@ interface App {
   change: (c: ChangeSet, message: string | null) => Promise<ChangeSet | null>
 }
 
+// نافذة بتفتح بعد ما يخلص التنقل للصفحة الجاية
+let queued: SheetState | null = null
+export const queueSheet = (s: SheetState) => {
+  queued = s
+}
+export const takeQueuedSheet = () => {
+  const s = queued
+  queued = null
+  return s
+}
+
 const Ctx = createContext<App | null>(null)
 
 export function useApp(): App {

@@ -1,14 +1,16 @@
 import { CalendarClock, Copy, MessageCircle, Pencil, Phone, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { goBack, href } from '../app/router'
+import { goBack, href, navigate } from '../app/router'
 import { useApp } from '../app/state'
-import { addDays, formatDate, relativeDay } from '../lib/dates'
+import { addDays, countDays, daysBetween, formatDate, relativeDay } from '../lib/dates'
+import { formatMoney } from '../lib/numbers'
 import { pickTemplate, quietSince, type ClientView } from '../lib/rules'
 import { CONTACT_LABEL, type DateStr } from '../lib/types'
 import { chatUrl, profileUrl } from '../lib/username'
 import { InstagramIcon } from '../ui/InstagramIcon'
 import { ConfirmSheet } from '../ui/Sheet'
 import { Handle, StatusTag, SubHeader } from '../ui/bits'
+import { AdsSection } from './Ads'
 
 export function ClientScreen({ v }: { v: ClientView }) {
   const { today, data, openSheet, change } = useApp()
@@ -48,7 +50,7 @@ export function ClientScreen({ v }: { v: ClientView }) {
         >
           <CalendarClock size={18} />
           {c.nextFollowUp
-            ? <span>{late ? 'متأخر' : 'المتابعة'} {relativeDay(c.nextFollowUp, today)} <span className="ltr">{formatDate(c.nextFollowUp)}</span></span>
+            ? <span>{late ? `متأخر ${countDays(daysBetween(c.nextFollowUp, today))}` : `المتابعة ${relativeDay(c.nextFollowUp, today)}`} <span className="ltr">{formatDate(c.nextFollowUp)}</span></span>
             : 'حدد موعد متابعة'}
         </button>
       </div>
@@ -72,6 +74,8 @@ export function ClientScreen({ v }: { v: ClientView }) {
           {c.notes && <p className="whitespace-pre-wrap text-soft">{c.notes}</p>}
         </div>
       )}
+
+      <AdsSection v={v} />
 
       <section className="mt-9">
         <div className="mb-3 flex items-center justify-between">
@@ -124,6 +128,18 @@ function Timeline({ v, today }: { v: ClientView; today: DateStr }) {
         key: x.id, date: x.date, title: CONTACT_LABEL[x.type], note: x.note,
         onClick: () => openSheet({ kind: 'contact', clientId: v.client.id, contactId: x.id }),
       })),
+    ...v.ads.flatMap((a): Event[] => {
+      const open = () => navigate(`/clients/${v.client.id}/ad/${a.id}`)
+      const name = a.title || 'بدون عنوان'
+      return [
+        ...(a.status === 'delivered' && a.deliveryDate
+          ? [{ key: `${a.id}-d`, date: a.deliveryDate, title: a.kind === 'free' ? 'استلم إعلان مجاني' : 'استلم إعلان', note: name, strong: true, onClick: open }]
+          : [{ key: `${a.id}-c`, date: a.createdDate, title: a.kind === 'free' ? 'بلّشت إعلان مجاني' : 'بلّشت إعلان', note: name, onClick: open }]),
+        ...a.payments.map((p, i) => ({
+          key: `${a.id}-p${i}`, date: p.date, title: `دفع ${formatMoney(p.amount)}`, note: name, strong: true, onClick: open,
+        })),
+      ]
+    }),
   ]
   // الأحدث أول، وبنفس اليوم اللي انضاف آخر إشي أول
   events.reverse()

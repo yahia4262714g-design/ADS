@@ -2,12 +2,14 @@ import { Component, useLayoutEffect, type ReactNode } from 'react'
 import { navigate, savedScroll, usePath } from './app/router'
 import { SheetHost } from './app/sheets'
 import { TabBar, ToastHost } from './app/Shell'
-import { AppProvider, useApp } from './app/state'
+import { AppProvider, takeQueuedSheet, useApp } from './app/state'
 import { useKeyboardInset } from './app/useKeyboardInset'
+import { AdScreen } from './screens/Ads'
 import { BulkScreen } from './screens/Bulk'
 import { ClientScreen } from './screens/Client'
 import { AddScreen, EditClientScreen } from './screens/ClientForm'
 import { ClientsScreen } from './screens/Clients'
+import { TodayScreen } from './screens/Today'
 import { Empty } from './ui/bits'
 
 export function App() {
@@ -28,7 +30,7 @@ function Main() {
   useKeyboardInset()
 
   useLayoutEffect(() => {
-    openSheet(null)
+    openSheet(takeQueuedSheet())
     // الرجوع لصفحة رئيسية بيرجّعك لنفس المكان
     scrollTo(0, TAB_PATHS.has(path) ? savedScroll(path) : 0)
   }, [path, openSheet])
@@ -56,12 +58,16 @@ function Screen({ path }: { path: string }) {
       if (!v) return <NotFound />
       if (!parts[2]) return <ClientScreen v={v} />
       if (parts[2] === 'edit') return <EditClientScreen v={v} />
+      if (parts[2] === 'ad' && parts[3]) {
+        const ad = v.ads.find((a) => a.id === parts[3])
+        return ad || parts[3] === 'new' ? <AdScreen key={path} v={v} ad={ad} /> : <NotFound />
+      }
       break
     }
     case 'add':
       return parts[1] === 'bulk' ? <BulkScreen /> : <AddScreen />
     case undefined:
-      return <ClientsScreen />
+      return <TodayScreen />
   }
   return <NotFound />
 }
