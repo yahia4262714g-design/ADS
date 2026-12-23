@@ -1,0 +1,12 @@
+node_modules
+dist
+dev-dist
+*.local
+.DS_Store
+test-results
+playwright-report
+
+# بيانات الزباين الحقيقية ما بتنرفع أبداً
+zabayni-*.json
+zabayni-*.csv
+*backup*.json
