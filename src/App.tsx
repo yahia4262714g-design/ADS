@@ -1,4 +1,5 @@
 import { Component, useLayoutEffect, type ReactNode } from 'react'
+import { BackupReminder } from './app/BackupReminder'
 import { navigate, savedScroll, usePath } from './app/router'
 import { SheetHost } from './app/sheets'
 import { TabBar, ToastHost } from './app/Shell'
@@ -9,7 +10,9 @@ import { BulkScreen } from './screens/Bulk'
 import { ClientScreen } from './screens/Client'
 import { AddScreen, EditClientScreen } from './screens/ClientForm'
 import { ClientsScreen } from './screens/Clients'
+import { MessagesScreen } from './screens/Messages'
 import { NumbersScreen } from './screens/Numbers'
+import { SettingsScreen } from './screens/Settings'
 import { TodayScreen } from './screens/Today'
 import { Empty } from './ui/bits'
 
@@ -69,8 +72,10 @@ function Screen({ path }: { path: string }) {
       return parts[1] === 'bulk' ? <BulkScreen /> : <AddScreen />
     case 'numbers':
       return <NumbersScreen />
+    case 'settings':
+      return parts[1] === 'messages' ? <MessagesScreen /> : <SettingsScreen />
     case undefined:
-      return <TodayScreen />
+      return <TodayScreen banner={<BackupReminder />} />
   }
   return <NotFound />
 }
