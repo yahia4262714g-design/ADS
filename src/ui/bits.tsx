@@ -45,7 +45,7 @@ export function SubHeader({ title, back, end }: { title: string; back: string; e
       <button type="button" className="icon-btn" onClick={() => goBack(back)} aria-label="رجوع">
         <ChevronRight size={26} />
       </button>
-      <h1 className="min-w-0 flex-1 truncate text-lg font-bold">{title}</h1>
+      {title ? <h1 className="min-w-0 flex-1 truncate text-lg font-bold">{title}</h1> : <span className="flex-1" />}
       {end}
     </header>
   )

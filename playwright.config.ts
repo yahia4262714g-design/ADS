@@ -7,6 +7,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   timeout: 30_000,
+  expect: { timeout: 3000 },
   use: {
     baseURL: 'http://localhost:4173/ADS/',
     locale: 'ar',

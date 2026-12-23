@@ -75,7 +75,7 @@ export function BulkScreen() {
           label={lines ? `الروابط (${countClients(lines)})` : 'الروابط'}
           rows={12}
           dir="ltr"
-          className="text-left text-sm"
+          className="text-left"
           placeholder={'https://instagram.com/shop_one\n@shop_two'}
           value={d.text}
           onChange={(text) => setD({ ...d, text })}

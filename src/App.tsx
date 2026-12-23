@@ -1,11 +1,15 @@
 import { Component, useLayoutEffect, type ReactNode } from 'react'
 import { BackupReminder } from './app/BackupReminder'
+import { InstallNote, InstallScreen, useInstallGate } from './app/Install'
+import { usePersistentStorage } from './app/platform'
 import { navigate, savedScroll, usePath } from './app/router'
 import { SheetHost } from './app/sheets'
 import { TabBar, ToastHost } from './app/Shell'
 import { AppProvider, takeQueuedSheet, useApp } from './app/state'
+import { UpdateBanner, useAppUpdate } from './app/update'
 import { useKeyboardInset } from './app/useKeyboardInset'
 import { AdScreen } from './screens/Ads'
+import { AppInfo } from './screens/AppInfo'
 import { BulkScreen } from './screens/Bulk'
 import { ClientScreen } from './screens/Client'
 import { AddScreen, EditClientScreen } from './screens/ClientForm'
@@ -30,7 +34,11 @@ const TAB_PATHS = new Set(['/', '/clients', '/numbers', '/settings'])
 
 function Main() {
   const path = usePath()
-  const { sheet, openSheet } = useApp()
+  const { sheet, openSheet, data } = useApp()
+  const hasData = data.clients.length > 0
+  const gate = useInstallGate(hasData)
+  const persisted = usePersistentStorage(hasData)
+  const update = useAppUpdate()
   useKeyboardInset()
 
   useLayoutEffect(() => {
@@ -39,11 +47,14 @@ function Main() {
     scrollTo(0, TAB_PATHS.has(path) ? savedScroll(path) : 0)
   }, [path, openSheet])
 
+  if (gate.show) return <InstallScreen onSkip={gate.skip} />
+
   const tabs = TAB_PATHS.has(path)
   return (
     <>
       <main key={path} className={`mx-auto max-w-xl animate-page px-5 ${tabs ? 'pb-[calc(var(--tabs)+2rem)]' : ''}`} inert={sheet !== null}>
-        <Screen path={path} />
+        {tabs && update.ready && <UpdateBanner onUpdate={update.install} />}
+        <Screen path={path} persisted={persisted} />
       </main>
       {tabs && <TabBar path={path} />}
       <ToastHost raised={tabs} />
@@ -52,7 +63,7 @@ function Main() {
   )
 }
 
-function Screen({ path }: { path: string }) {
+function Screen({ path, persisted }: { path: string; persisted: boolean | null }) {
   const { view } = useApp()
   const parts = path.split('/').filter(Boolean)
   switch (parts[0]) {
@@ -73,9 +84,9 @@ function Screen({ path }: { path: string }) {
     case 'numbers':
       return <NumbersScreen />
     case 'settings':
-      return parts[1] === 'messages' ? <MessagesScreen /> : <SettingsScreen />
+      return parts[1] === 'messages' ? <MessagesScreen /> : <SettingsScreen appSection={<AppInfo persisted={persisted} />} />
     case undefined:
-      return <TodayScreen banner={<BackupReminder />} />
+      return <TodayScreen banner={<><InstallNote /><BackupReminder /></>} />
   }
   return <NotFound />
 }
