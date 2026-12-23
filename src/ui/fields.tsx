@@ -236,7 +236,8 @@ export function FollowUpPicker({
   allowNone = true,
 }: {
   label: string
-  value: DateStr | null
+  /** undefined = لسا ما اختار */
+  value: DateStr | null | undefined
   onChange: (d: DateStr | null) => void
   today: DateStr
   days: number[]
@@ -244,7 +245,7 @@ export function FollowUpPicker({
 }) {
   const offsets = [...new Set(days)].sort((a, b) => a - b)
   const match = offsets.find((n) => value === addDays(today, n))
-  const custom = value !== null && match === undefined
+  const custom = !!value && match === undefined
   const dayLabel = (n: number) => (n === 0 ? 'اليوم' : n === 1 ? 'بكرا' : `بعد ${countDays(n)}`)
   return (
     <div role="group" aria-label={label}>
