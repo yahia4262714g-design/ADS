@@ -1,0 +1,105 @@
+import { Component, useLayoutEffect, type ReactNode } from 'react'
+import { navigate, savedScroll, usePath } from './app/router'
+import { SheetHost } from './app/sheets'
+import { TabBar, ToastHost } from './app/Shell'
+import { AppProvider, useApp } from './app/state'
+import { useKeyboardInset } from './app/useKeyboardInset'
+import { BulkScreen } from './screens/Bulk'
+import { ClientScreen } from './screens/Client'
+import { AddScreen, EditClientScreen } from './screens/ClientForm'
+import { ClientsScreen } from './screens/Clients'
+import { Empty } from './ui/bits'
+
+export function App() {
+  return (
+    <Boundary>
+      <AppProvider fallback={() => <Crash />}>
+        <Main />
+      </AppProvider>
+    </Boundary>
+  )
+}
+
+const TAB_PATHS = new Set(['/', '/clients', '/numbers', '/settings'])
+
+function Main() {
+  const path = usePath()
+  const { sheet, openSheet } = useApp()
+  useKeyboardInset()
+
+  useLayoutEffect(() => {
+    openSheet(null)
+    // الرجوع لصفحة رئيسية بيرجّعك لنفس المكان
+    scrollTo(0, TAB_PATHS.has(path) ? savedScroll(path) : 0)
+  }, [path, openSheet])
+
+  const tabs = TAB_PATHS.has(path)
+  return (
+    <>
+      <main key={path} className={`mx-auto max-w-xl animate-page px-5 ${tabs ? 'pb-[calc(var(--tabs)+2rem)]' : ''}`} inert={sheet !== null}>
+        <Screen path={path} />
+      </main>
+      {tabs && <TabBar path={path} />}
+      <ToastHost raised={tabs} />
+      <SheetHost />
+    </>
+  )
+}
+
+function Screen({ path }: { path: string }) {
+  const { view } = useApp()
+  const parts = path.split('/').filter(Boolean)
+  switch (parts[0]) {
+    case 'clients': {
+      if (!parts[1]) return <ClientsScreen />
+      const v = view(parts[1])
+      if (!v) return <NotFound />
+      if (!parts[2]) return <ClientScreen v={v} />
+      if (parts[2] === 'edit') return <EditClientScreen v={v} />
+      break
+    }
+    case 'add':
+      return parts[1] === 'bulk' ? <BulkScreen /> : <AddScreen />
+    case undefined:
+      return <ClientsScreen />
+  }
+  return <NotFound />
+}
+
+function NotFound() {
+  return (
+    <div className="pt-[calc(var(--safe-t)+4rem)]">
+      <Empty
+        title="هاي الصفحة مش موجودة"
+        body="ممكن يكون الزبون انحذف."
+        action={<button type="button" className="btn-primary" onClick={() => navigate('/', { replace: true })}>ارجع لليوم</button>}
+      />
+    </div>
+  )
+}
+
+function Crash() {
+  return (
+    <main className="mx-auto max-w-xl px-5 pt-[calc(var(--safe-t)+4rem)]">
+      <Empty
+        title="صار خطأ بفتح التطبيق"
+        body="بياناتك محفوظة على الجهاز وما راحت. سكّر التطبيق وافتحه من جديد. إذا إنت بوضع التصفح الخاص، افتحه بشكل عادي."
+        action={<button type="button" className="btn-primary" onClick={() => { location.hash = '/'; location.reload() }}>جرّب مرة ثانية</button>}
+      />
+    </main>
+  )
+}
+
+class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  override componentDidCatch(e: unknown) {
+    console.error(e)
+  }
+  override render() {
+    return this.state.failed ? <Crash /> : this.props.children
+  }
+}
+

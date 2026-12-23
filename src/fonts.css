@@ -1,0 +1,63 @@
+@font-face {
+  font-family: 'Plex Arabic';
+  font-weight: 400;
+  font-display: block;
+  src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Plex Arabic';
+  font-weight: 400;
+  font-display: block;
+  src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+2000-200B,U+2010-206F,U+20AC,U+2212;
+}
+@font-face {
+  font-family: 'Plex Arabic';
+  font-weight: 400;
+  font-display: block;
+  src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+20AA;
+}
+@font-face {
+  font-family: 'Plex Arabic';
+  font-weight: 500;
+  font-display: block;
+  src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Plex Arabic';
+  font-weight: 500;
+  font-display: block;
+  src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-500-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+2000-200B,U+2010-206F,U+20AC,U+2212;
+}
+@font-face {
+  font-family: 'Plex Arabic';
+  font-weight: 500;
+  font-display: block;
+  src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range: U+20AA;
+}
+@font-face {
+  font-family: 'Plex Arabic';
+  font-weight: 700;
+  font-display: block;
+  src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Plex Arabic';
+  font-weight: 700;
+  font-display: block;
+  src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+2000-200B,U+2010-206F,U+20AC,U+2212;
+}
+@font-face {
+  font-family: 'Plex Arabic';
+  font-weight: 700;
+  font-display: block;
+  src: url('@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-ext-700-normal.woff2') format('woff2');
+  unicode-range: U+20AA;
+}
